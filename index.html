@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Al Quran Education – Download</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#07362a;color:#fff6dd;font-family:Georgia,serif;text-align:center}
+main{padding:40px 24px;max-width:420px;width:100%;box-sizing:border-box}
+h1{font-size:30px;margin:0 0 28px;color:#f2c65a}
+#name{font:16px sans-serif;overflow-wrap:anywhere;margin:0 0 6px}
+#info{font:14px sans-serif;opacity:.75;margin:0 0 24px}
+a{display:block;padding:18px;border-radius:40px;background:#f2c65a;color:#07362a;font:bold 19px sans-serif;text-decoration:none}
+a:focus-visible{outline:3px solid #fff}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Al Quran Education</h1>
+<p id="name">Latest version check ho raha hai…</p>
+<p id="info"></p>
+<a id="btn" hidden>⬇ Download</a>
+</main>
+<script>
+// github.io address se username aur repo khud pehchanta hai
+var OWNER = location.hostname.split('.')[0];
+var REPO = location.pathname.split('/')[1];
+if (!REPO || REPO.endsWith('.html')) REPO = location.hostname;
+
+var $ = function (id) { return document.getElementById(id); };
+fetch('https://api.github.com/repos/' + OWNER + '/' + REPO + '/releases/latest')
+  .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+  .then(function (rel) {
+    var apk = rel.assets.filter(function (a) { return /\.apk$/i.test(a.name); })
+      .sort(function (a, b) { return b.name.localeCompare(a.name, undefined, { numeric: true }); })[0];
+    if (!apk) throw 0;
+    $('name').textContent = apk.name;
+    $('info').textContent = (apk.size / 1048576).toFixed(0) + ' MB, ' + new Date(apk.updated_at).toLocaleDateString('en-GB');
+    $('btn').href = apk.browser_download_url;
+    $('btn').hidden = false;
+  })
+  .catch(function () {
+    $('name').textContent = 'File abhi nahin mili. Thodi der baad page dobara kholein.';
+  });
+</script>
+</body>
+</html>
